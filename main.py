@@ -3,9 +3,11 @@ import torch
 import torch.nn as nn
 from fastapi import FastAPI, File, UploadFile, Form
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import HTMLResponse
 from torchvision import models, transforms
 from PIL import Image
 import io
+import os
 from ultralytics import YOLO
 
 app = FastAPI()
@@ -13,8 +15,17 @@ app = FastAPI()
 # Frontend'in Backend'e erişebilmesi için CORS ayarı
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
-# --- 1. AYARLAR VE SINIFLAR ---
-# Sınıf listelerini kendi eğitiminle aynı sıraya getir!
+# --- 1. ANA SAYFAYI SUNMA (404 HATASINI ÇÖZEN KISIM) ---
+@app.get("/", response_class=HTMLResponse)
+async def read_index():
+    # index.html artık templates klasöründe olduğu için yol güncellendi
+    try:
+        with open("templates/index.html", "r", encoding="utf-8") as f:
+            return f.read()
+    except FileNotFoundError:
+        return "<h1>HATA: templates/index.html dosyası bulunamadı!</h1>"
+
+# --- 2. AYARLAR VE SINIFLAR ---
 CLASSES = {
     "apple": ["Apple_scab", "Black_rot", "Cedar_apple_rust", "healthy"],
     "domates": ["Tomato_Bacterial_spot", "Tomato_Early_blight", "Tomato_Late_blight", "Tomato_Leaf_Mold", "Tomato_Septoria_leaf_spot", "Tomato_Spider_mites Two-spotted_spider_mite", "Tomato_Target_Spot", "Tomato_Yellow_Leaf_Curl_Virus ", "Tomato_mosaic_virus", "Tomato_healthy"],
@@ -24,14 +35,13 @@ CLASSES = {
     "skin_cancer": ["akiec", "bcc", "bkl", "mel", "nv"]
 }
 
-# Standart PyTorch Dönüşümü (ResNet ve DenseNet için)
 transform = transforms.Compose([
     transforms.Resize((224, 224)),
     transforms.ToTensor(),
     transforms.Normalize([0.485, 0.456, 0.406], [0.229, 0.224, 0.225])
 ])
 
-# --- 2. MODEL YÜKLEME YARDIMCISI ---
+# --- 3. MODEL YÜKLEME YARDIMCISI ---
 def get_model(model_name):
     model_files = {
         "apple": "apple_modeli.pth",
@@ -44,7 +54,6 @@ def get_model(model_name):
     
     target_path = model_files.get(model_name)
 
-    # 1. Mimariyi eğitildiği yapıya göre kur (Hatanın kaynağı burası)
     if model_name == "skin_cancer":
         model = models.resnet50()
         in_features = model.fc.in_features
@@ -52,41 +61,35 @@ def get_model(model_name):
             nn.Linear(in_features, 512),
             nn.ReLU(),
             nn.Dropout(0.3),
-            nn.Linear(512, 5) # 5 Sınıf
+            nn.Linear(512, 5)
         )
     else:
-        # Bitki modelleri (ResNet-152 olduğunu belirtmiştin ama mimari fark etmez)
-        # HATA ÇÖZÜMÜ: Sequential yapısını eğitimin başındakiyle birebir eşle
         model = models.resnet152()
         in_features = model.fc.in_features
         num_cls = len(CLASSES[model_name])
         
-        # Eğer eğitimde (Linear -> ReLU -> Dropout -> Linear) yaptıysan yapı budur:
         model.fc = nn.Sequential(
-            nn.Linear(in_features, 512), # fc.0
-            nn.ReLU(),                   # fc.1
-            nn.Dropout(0.3),             # fc.2 (Missing key dediği yer burasıydı)
-            nn.Linear(512, num_cls)      # fc.3 (Unexpected key dediği yer burasıydı)
+            nn.Linear(in_features, 512),
+            nn.ReLU(),
+            nn.Dropout(0.3),
+            nn.Linear(512, num_cls)
         )
 
-    # 2. Yükleme İşlemi
+    # CPU üzerinde yükle (Render için zorunlu)
     checkpoint = torch.load(target_path, map_location=torch.device('cpu'))
     state_dict = checkpoint['model_state_dict'] if isinstance(checkpoint, dict) and 'model_state_dict' in checkpoint else checkpoint
     
-    # Hata devam ederse strict=False hayat kurtarır
     model.load_state_dict(state_dict, strict=False)
     model.eval()
     return model
 
-# --- 3. ANALİZ UÇ NOKTASI (ENDPOINT) ---
+# --- 4. ANALİZ ENDPOINT'İ ---
 @app.post("/predict")
 async def predict(model_type: str = Form(...), file: UploadFile = File(...)):
     img_bytes = await file.read()
     image = Image.open(io.BytesIO(img_bytes)).convert("RGB")
 
-    # A: YOLO MODELLERİ (Brain, Breast, Kolon)
     if model_type in ["brain_tumor", "breast_cancer", "kolon"]:
-        # YOLO modelleri için .pt dosyalarını kullan
         yolo_path = "brain_tomur.pt" if model_type == "brain_tumor" else f"{model_type}.pt"
         yolo_model = YOLO(yolo_path)
         results = yolo_model(image)
@@ -100,7 +103,6 @@ async def predict(model_type: str = Form(...), file: UploadFile = File(...)):
                 })
         return {"result": detections if detections else "Temiz / Tespit Edilemedi"}
 
-    # B: PYTORCH MODELLERİ (Bitkiler ve Skin Cancer)
     else:
         model = get_model(model_type)
         input_tensor = transform(image).unsqueeze(0)
@@ -112,4 +114,6 @@ async def predict(model_type: str = Form(...), file: UploadFile = File(...)):
 
 if __name__ == "__main__":
     import uvicorn
-    uvicorn.run(app, host="0.0.0.0", port=8000)
+    # Render'da PORT değişkeni dinamiktir
+    port = int(os.environ.get("PORT", 10000))
+    uvicorn.run(app, host="0.0.0.0", port=port)
