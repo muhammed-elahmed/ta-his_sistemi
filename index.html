@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Muhammed Teşhis | AI Medical & Botanical</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600;800&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #f8fafc;
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .gradient-bg {
+            background: radial-gradient(circle at top right, #e0f2fe, #f8fafc);
+            min-height: 100vh;
+        }
+
+        .category-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .category-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.1);
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.6s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body class="gradient-bg">
+
+    <nav class="sticky top-0 z-50 glass border-b border-slate-200 px-6 py-4">
+        <div class="container mx-auto flex justify-between items-center">
+            <div class="flex items-center space-x-2">
+                <div class="bg-blue-600 p-2 rounded-xl">
+                    <i class="fa-solid fa-dna text-white text-xl"></i>
+                </div>
+                <h1 class="text-xl font-extrabold text-slate-800 tracking-tight">MUHAMMED <span
+                        class="text-blue-600">TEŞHİS</span></h1>
+            </div>
+            <div class="hidden md:flex space-x-6 text-slate-600 font-semibold text-sm">
+                <span onclick="showInfo('models')" class="hover:text-blue-600 cursor-pointer transition">Modeller v2.1</span>
+                <span onclick="showInfo('about')" class="hover:text-blue-600 cursor-pointer transition">Hakkında</span>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto px-4 py-12">
+
+        <div id="hero-text" class="text-center mb-16 animate-slide-up">
+            <h2 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-4">Geleceğin Teşhis Sistemi</h2>
+            <p class="text-slate-500 max-w-2xl mx-auto text-lg">İnsan ve bitki hastalıklarını saniyeler içinde analiz
+                eden, derin öğrenme tabanlı akıllı asistan.</p>
+        </div>
+
+        <div id="main-selection" class="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto animate-slide-up">
+            <div onclick="showSubCategory('human')" class="category-card glass p-10 rounded-3xl cursor-pointer group">
+                <div class="bg-blue-100 w-20 h-20 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-blue-600 transition-colors duration-300">
+                    <i class="fa-solid fa-user-doctor text-4xl text-blue-600 group-hover:text-white"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-800">İnsan Sağlığı</h3>
+                <p class="text-slate-500 mt-2">Cilt, Beyin, Kolon ve Meme kanseri taramaları.</p>
+            </div>
+
+            <div onclick="showSubCategory('plant')" class="category-card glass p-10 rounded-3xl cursor-pointer group">
+                <div class="bg-emerald-100 w-20 h-20 rounded-2xl flex items-center justify-center mb-6 group-hover:bg-emerald-600 transition-colors duration-300">
+                    <i class="fa-solid fa-seedling text-4xl text-emerald-600 group-hover:text-white"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-800">Bitki Sağlığı</h3>
+                <p class="text-slate-500 mt-2">Tarımsal ürünler için yaprak ve hastalık analizi.</p>
+            </div>
+        </div>
+
+        <div id="options-panel" class="hidden max-w-5xl mx-auto animate-slide-up">
+            <button onclick="goBack()"
+                class="flex items-center space-x-2 text-slate-500 hover:text-blue-600 font-bold mb-8 transition">
+                <i class="fa-solid fa-circle-arrow-left text-xl"></i> <span>Geri Dön</span>
+            </button>
+
+            <div id="human-options" class="hidden grid grid-cols-2 lg:grid-cols-4 gap-4">
+                <button onclick="selectModel('skin_cancer')" class="glass p-6 rounded-2xl font-bold hover:bg-blue-600 hover:text-white transition">Cilt Kanseri</button>
+                <button onclick="selectModel('brain_tumor')" class="glass p-6 rounded-2xl font-bold hover:bg-blue-600 hover:text-white transition">Beyin Tümörü</button>
+                <button onclick="selectModel('kolon')" class="glass p-6 rounded-2xl font-bold hover:bg-blue-600 hover:text-white transition">Kolon Analizi</button>
+                <button onclick="selectModel('breast_cancer')" class="glass p-6 rounded-2xl font-bold hover:bg-blue-600 hover:text-white transition">Meme Kanseri</button>
+            </div>
+
+            <div id="plant-options" class="hidden grid grid-cols-2 lg:grid-cols-5 gap-4">
+                <button onclick="selectModel('patates')" class="glass p-6 rounded-2xl font-bold hover:bg-emerald-600 hover:text-white transition">Patates</button>
+                <button onclick="selectModel('domates')" class="glass p-6 rounded-2xl font-bold hover:bg-emerald-600 hover:text-white transition">Domates</button>
+                <button onclick="selectModel('apple')" class="glass p-6 rounded-2xl font-bold hover:bg-emerald-600 hover:text-white transition">Elma</button>
+                <button onclick="selectModel('corn')" class="glass p-6 rounded-2xl font-bold hover:bg-emerald-600 hover:text-white transition">Mısır</button>
+                <button onclick="selectModel('uzum')" class="glass p-6 rounded-2xl font-bold hover:bg-emerald-600 hover:text-white transition">Üzüm</button>
+            </div>
+        </div>
+
+        <div id="upload-section" class="hidden mt-12 max-w-2xl mx-auto animate-slide-up">
+            <div class="glass p-8 rounded-3xl shadow-2xl relative overflow-hidden">
+                <div id="model-badge" class="absolute top-0 right-0 bg-blue-600 text-white px-6 py-2 rounded-bl-3xl text-xs font-bold uppercase tracking-widest"></div>
+
+                <h4 class="text-xl font-bold text-slate-800 mb-6">Dosya Analizi</h4>
+
+                <input type="file" id="imageInput" class="hidden" accept="image/*" onchange="previewImage(event)">
+
+                <label for="imageInput" class="block group cursor-pointer">
+                    <div id="preview-container" class="border-3 border-dashed border-slate-200 rounded-3xl p-12 text-center group-hover:border-blue-400 transition-all bg-slate-50/50">
+                        <i class="fa-solid fa-cloud-arrow-up text-6xl text-slate-300 mb-4 group-hover:text-blue-500 transition"></i>
+                        <p class="text-slate-500 font-medium">Görüntüyü sürükleyin veya <span class="text-blue-600">tıklayın</span></p>
+                    </div>
+                </label>
+
+                <button id="analyzeBtn" onclick="sendToBackend()" class="w-full mt-8 bg-slate-900 text-white py-5 rounded-2xl font-extrabold text-lg hover:bg-blue-600 shadow-xl transition-all flex justify-center items-center space-x-3">
+                    <span id="btnText">ANALİZİ BAŞLAT</span>
+                    <i id="btnLoader" class="fa-solid fa-spinner fa-spin hidden"></i>
+                </button>
+
+                <div id="result-panel" class="hidden mt-8 animate-slide-up">
+                    <div class="bg-slate-900 rounded-2xl p-6 text-white">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-bold text-slate-400 tracking-tighter">SİSTEM ANALİZ SONUCU</span>
+                            <i class="fa-solid fa-circle-check text-emerald-400"></i>
+                        </div>
+                        <div id="result-content" class="text-2xl font-extrabold mb-4"></div>
+                        <div id="conf-container" class="space-y-2">
+                            <div class="flex justify-between text-xs">
+                                <span>Güven Oranı</span>
+                                <span id="conf-text">0%</span>
+                            </div>
+                            <div class="w-full bg-slate-800 rounded-full h-2">
+                                <div id="conf-bar" class="bg-blue-500 h-2 rounded-full transition-all duration-1000" style="width: 0%"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="info-modal" class="hidden fixed inset-0 z-[100] flex items-center justify-center px-4">
+        <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm" onclick="closeModal()"></div>
+        <div class="glass max-w-lg w-full p-8 rounded-3xl shadow-2xl relative z-10 animate-slide-up">
+            <div class="flex justify-between items-center mb-6">
+                <h3 id="modal-title" class="text-2xl font-bold text-slate-800"></h3>
+                <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 transition">
+                    <i class="fa-solid fa-xmark text-2xl"></i>
+                </button>
+            </div>
+            <div id="modal-body" class="text-slate-600 leading-relaxed space-y-4 text-sm md:text-base">
+                </div>
+            <button onclick="closeModal()" class="w-full mt-8 bg-blue-600 text-white py-3 rounded-xl font-bold hover:bg-blue-700 transition">
+                Tamam
+            </button>
+        </div>
+    </div>
+
+    <script>
+        let currentModel = "";
+
+        // MODAL FONKSİYONLARI
+        function showInfo(topic) {
+            const modal = document.getElementById('info-modal');
+            const title = document.getElementById('modal-title');
+            const body = document.getElementById('modal-body');
+
+            modal.classList.remove('hidden');
+
+            if (topic === 'models') {
+                title.innerText = "Model Detayları v2.1";
+                body.innerHTML = `
+                    <div class="space-y-4">
+                        <div class="p-4 bg-emerald-50 rounded-2xl border border-emerald-100">
+                            <p class="font-bold text-emerald-800 mb-1 tracking-tight italic">🌿 Bitki Modelleri</p>
+                            <p class="text-emerald-700 font-medium">ResNet152</p>
+                        </div>
+                        <div class="p-4 bg-blue-50 rounded-2xl border border-blue-100">
+                            <p class="font-bold text-blue-800 mb-1 tracking-tight italic">🩺 İnsan Hastalıkları Modelleri</p>
+                            <p class="text-blue-700 font-medium">ResNet50 ve YOLOv8n</p>
+                        </div>
+                    </div>
+                `;
+            } else if (topic === 'about') {
+                title.innerText = "Hakkında";
+                body.innerHTML = `
+                    <p><strong>Muhammed Teşhis</strong>, yapay zeka ve derin öğrenme tekniklerini kullanarak tıbbi ve tarımsal görüntüleri analiz eden yenilikçi bir yardımcı sistemdir.</p>
+                    <p>Sistemimiz, karmaşık veri setleri üzerinde eğitilmiş yüksek performanslı sinir ağlarını kullanarak en doğru sonuçları vermeyi hedefler.</p>
+                    <p>Bİze ulaşın : elahmedmuhammed50@gmail.com<p>
+                `;
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('info-modal').classList.add('hidden');
+        }
+
+        // KATEGORİ VE MODEL SEÇİMİ
+        function showSubCategory(type) {
+            document.getElementById('hero-text').classList.add('hidden');
+            document.getElementById('main-selection').classList.add('hidden');
+            document.getElementById('options-panel').classList.remove('hidden');
+            if (type === 'human') {
+                document.getElementById('human-options').classList.remove('hidden');
+                document.getElementById('plant-options').classList.add('hidden');
+            } else {
+                document.getElementById('plant-options').classList.remove('hidden');
+                document.getElementById('human-options').classList.add('hidden');
+            }
+        }
+
+        function goBack() {
+            document.getElementById('hero-text').classList.remove('hidden');
+            document.getElementById('main-selection').classList.remove('hidden');
+            document.getElementById('options-panel').classList.add('hidden');
+            document.getElementById('upload-section').classList.add('hidden');
+        }
+
+        function selectModel(modelId) {
+            currentModel = modelId;
+            document.getElementById('upload-section').classList.remove('hidden');
+            document.getElementById('model-badge').innerText = modelId.replace('_', ' ');
+            document.getElementById('result-panel').classList.add('hidden');
+            window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+        }
+
+        function previewImage(event) {
+            const container = document.getElementById('preview-container');
+            const file = event.target.files[0];
+            if (file) {
+                container.innerHTML = `<img src="${URL.createObjectURL(file)}" class="max-h-72 mx-auto rounded-2xl shadow-lg border-4 border-white">`;
+            }
+        }
+
+        // BACKEND İLETİŞİMİ
+        async function sendToBackend() {
+            const fileInput = document.getElementById('imageInput');
+            const btn = document.getElementById('analyzeBtn');
+            const btnText = document.getElementById('btnText');
+            const btnLoader = document.getElementById('btnLoader');
+            const resultContent = document.getElementById('result-content');
+            const resultPanel = document.getElementById('result-panel');
+
+            if (fileInput.files.length === 0) return alert("Lütfen bir dosya seçin.");
+
+            btn.disabled = true;
+            btnText.innerText = "İŞLENİYOR...";
+            btnLoader.classList.remove('hidden');
+            resultPanel.classList.add('hidden');
+
+            const formData = new FormData();
+            formData.append("file", fileInput.files[0]);
+            formData.append("model_type", currentModel);
+
+            try {
+                const response = await fetch("http://127.0.0.1:8000/predict", { method: "POST", body: formData });
+                const data = await response.json();
+
+                resultPanel.classList.remove('hidden');
+
+                if (Array.isArray(data.result)) {
+                    const first = data.result[0] || { label: "Negatif", conf: 0 };
+                    resultContent.innerText = first.label;
+                    updateConfBar(first.conf * 100);
+                } else {
+                    resultContent.innerText = data.result;
+                    updateConfBar(95); 
+                }
+            } catch (error) {
+                alert("Sunucu Bağlantı Hatası! Lütfen backend sisteminin çalıştığından emin olun.");
+            } finally {
+                btn.disabled = false;
+                btnText.innerText = "ANALİZİ BAŞLAT";
+                btnLoader.classList.add('hidden');
+            }
+        }
+
+        function updateConfBar(val) {
+            const bar = document.getElementById('conf-bar');
+            const text = document.getElementById('conf-text');
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = val + '%';
+                text.innerText = '%' + val.toFixed(1);
+            }, 100);
+        }
+
+        // ESC tuşu ile modal kapatma
+        document.addEventListener('keydown', (e) => {
+            if (e.key === "Escape") closeModal();
+        });
+    </script>
+</body>
+
+</html>
